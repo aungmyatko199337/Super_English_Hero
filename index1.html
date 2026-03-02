@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super English Hero – Complete Game Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky:#0ea5e9;--sun:#facc15;--mint:#34d399;
+  --coral:#f87171;--purple:#a78bfa;--pink:#f472b6;
+  --navy:#0f172a;--card:#1e293b;--card2:#243044;--soft:#e2e8f0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--navy);color:var(--soft);overflow-x:hidden;}
+nav{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.93);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.07);padding:9px 16px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+nav a{color:rgba(255,255,255,.58);text-decoration:none;font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:20px;transition:all .2s;white-space:nowrap;}
+nav a:hover{background:rgba(255,255,255,.1);color:#fff;}
+.hero{position:relative;text-align:center;padding:80px 20px 70px;background:linear-gradient(135deg,#0369a1 0%,#7c3aed 55%,#db2777 100%);overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 20px;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;backdrop-filter:blur(6px);}
+.hero h1{font-family:'Fredoka One',cursive;font-size:clamp(3rem,9vw,5.5rem);line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.5);margin-bottom:12px;}
+.hero h1 span{color:var(--sun);}
+.hero-sub{font-size:1.05rem;opacity:.85;max-width:580px;margin:0 auto 22px;line-height:1.65;}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.hero-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 14px;font-size:.78rem;font-weight:700;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float{animation:float 3s ease-in-out infinite;display:inline-block;font-size:4rem;margin-bottom:14px;}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px;}
+section{padding:70px 0;}
+section+section{border-top:1px solid rgba(255,255,255,.06);}
+.sec-title{font-family:'Fredoka One',cursive;font-size:2rem;margin-bottom:6px;}
+.sec-sub{opacity:.55;font-size:.87rem;margin-bottom:32px;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.toc-item{background:var(--card);border-radius:16px;padding:18px 12px;text-align:center;border:1px solid rgba(255,255,255,.06);text-decoration:none;color:var(--soft);transition:transform .2s,box-shadow .2s;}
+.toc-item:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.4);}
+.toc-item .ti{font-size:1.9rem;margin-bottom:7px;}
+.toc-item .tn{font-family:'Fredoka One',cursive;font-size:.88rem;}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:center;}
+.screen-card{background:var(--card);border-radius:20px;padding:20px 14px;text-align:center;width:148px;border:2px solid rgba(255,255,255,.07);transition:transform .2s,box-shadow .2s;}
+.screen-card:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(0,0,0,.5);}
+.sc-icon{font-size:2.4rem;margin-bottom:8px;}
+.sc-name{font-family:'Fredoka One',cursive;font-size:.98rem;color:var(--sun);margin-bottom:5px;}
+.sc-desc{font-size:.68rem;opacity:.55;margin-bottom:8px;}
+.sc-detail{font-size:.66rem;background:rgba(255,255,255,.06);border-radius:6px;padding:3px 7px;margin:2px 0;line-height:1.4;text-align:left;}
+.arrow{font-size:1.8rem;color:var(--sun);align-self:center;}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:22px;}
+.game-card{border-radius:24px;padding:30px 26px;border:2px solid rgba(255,255,255,.08);transition:transform .25s,box-shadow .25s;}
+.game-card:hover{transform:translateY(-6px);box-shadow:0 20px 42px rgba(0,0,0,.4);}
+.game-card.meaning{background:linear-gradient(135deg,#0c3d6b,#0ea5e9);}
+.game-card.sentence{background:linear-gradient(135deg,#14532d,#34d399);}
+.game-card.listening{background:linear-gradient(135deg,#6b1a10,#f97316);}
+.game-card.daily{background:linear-gradient(135deg,#4a1d96,#a78bfa);}
+.game-card.weekly{background:linear-gradient(135deg,#6b1235,#f472b6);}
+.game-card .g-icon{font-size:3.2rem;margin-bottom:14px;}
+.game-card h3{font-family:'Fredoka One',cursive;font-size:1.4rem;margin-bottom:10px;}
+.game-card p{font-size:.84rem;opacity:.88;line-height:1.6;}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 13px;font-size:.72rem;margin-top:14px;font-weight:900;}
+.mechanics{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);}
+.mech{font-size:.75rem;opacity:.82;padding:2px 0;}
+.mech::before{content:'✓ ';color:var(--mint);}
+.diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;}
+.diff-card{background:var(--card);border-radius:22px;padding:28px;border-left:5px solid;position:relative;overflow:hidden;}
+.diff-card::after{content:attr(data-emoji);position:absolute;right:16px;top:14px;font-size:2.8rem;opacity:.13;}
+.diff-card.easy{border-color:var(--mint);}
+.diff-card.medium{border-color:var(--sun);}
+.diff-card.hard{border-color:var(--coral);}
+.level-badge{display:inline-block;border-radius:12px;padding:4px 14px;font-size:.72rem;font-weight:900;margin-bottom:12px;letter-spacing:1px;}
+.easy .level-badge{background:rgba(52,211,153,.2);color:var(--mint);}
+.medium .level-badge{background:rgba(250,204,21,.2);color:var(--sun);}
+.hard .level-badge{background:rgba(248,113,113,.2);color:var(--coral);}
+.diff-card h3{font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:14px;}
+.diff-card ul{list-style:none;}
+.diff-card li{font-size:.83rem;opacity:.82;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.diff-card li::before{content:'▸ ';opacity:.5;}
+.diff-rewards{margin-top:14px;background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;font-size:.78rem;opacity:.75;}
+.tab-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.tab-btn{background:var(--card);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);border-radius:20px;padding:7px 16px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;}
+.tab-btn.active{background:var(--sky);color:var(--navy);border-color:var(--sky);}
+.tab-panel{display:none;}
+.tab-panel.active{display:grid;grid-template-columns:210px 1fr;gap:40px;align-items:start;}
+@media(max-width:700px){.tab-panel.active{grid-template-columns:1fr;}}
+.phone-wrap{display:flex;flex-direction:column;gap:14px;align-items:center;}
+.phone-label{font-family:'Fredoka One',cursive;font-size:.88rem;opacity:.55;text-align:center;}
+.phone-mockup{width:208px;background:#111827;border-radius:38px;padding:14px;border:3px solid rgba(255,255,255,.13);box-shadow:0 24px 60px rgba(0,0,0,.6);}
+.phone-notch{width:58px;height:10px;background:#111827;border-radius:0 0 10px 10px;margin:0 auto 10px;border:2px solid rgba(255,255,255,.1);border-top:0;}
+.phone-screen{background:linear-gradient(160deg,#0f172a,#1e293b);border-radius:28px;padding:12px;overflow:hidden;}
+.ph-bar{background:rgba(255,255,255,.07);border-radius:10px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:.6rem;margin-bottom:8px;}
+.ph-xpbar{height:5px;background:rgba(255,255,255,.1);border-radius:3px;width:72px;overflow:hidden;}
+.ph-xpfill{height:100%;background:linear-gradient(90deg,var(--mint),var(--sky));border-radius:3px;}
+.ph-hero-panel{background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:14px;padding:14px;text-align:center;margin-bottom:8px;}
+.ph-char{font-size:2.2rem;margin-bottom:4px;}
+.ph-name{font-family:'Fredoka One',cursive;font-size:.83rem;}
+.ph-streak{font-size:.58rem;opacity:.8;margin-top:2px;}
+.ph-g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.ph-btn-sm{border-radius:10px;padding:8px 5px;text-align:center;font-size:.58rem;font-weight:900;}
+.ph-weekly{background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:10px;padding:8px;text-align:center;font-size:.63rem;font-weight:900;margin-bottom:8px;}
+.ph-navbar{display:flex;justify-content:space-around;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:1.1rem;}
+.ph-question{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 8px;text-align:center;font-size:.6rem;margin-bottom:8px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ph-qword{font-family:'Fredoka One',cursive;font-size:1.25rem;color:var(--sun);}
+.ph-choices{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.ph-choice{background:rgba(255,255,255,.08);border-radius:8px;padding:7px 4px;text-align:center;font-size:.58rem;font-weight:700;border:1px solid rgba(255,255,255,.1);}
+.ph-choice.ok{background:rgba(52,211,153,.3);border-color:var(--mint);}
+.ph-choice.no{background:rgba(248,113,113,.2);border-color:var(--coral);}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:18px;}
+.char-card{background:var(--card);border-radius:22px;padding:26px 18px;text-align:center;border:2px solid rgba(255,255,255,.06);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
+.char-card:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(0,0,0,.4);}
+.char-card.locked::before{content:'🔒';position:absolute;top:12px;right:12px;font-size:1.1rem;}
+.char-card.rare::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(250,204,21,.07),rgba(167,139,250,.07));pointer-events:none;}
+.char-avatar{font-size:4rem;margin-bottom:12px;display:block;animation:float 3s ease-in-out infinite;}
+.char-card h4{font-family:'Fredoka One',cursive;font-size:1.05rem;margin-bottom:6px;}
+.char-card p{font-size:.76rem;opacity:.65;line-height:1.45;}
+.unlock-badge{display:inline-block;margin-top:12px;background:rgba(250,204,21,.15);color:var(--sun);border-radius:20px;padding:4px 14px;font-size:.72rem;font-weight:900;}
+.costume-dots{display:flex;gap:5px;justify-content:center;margin-top:10px;}
+.cdot{width:10px;height:10px;border-radius:50%;}
+.reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px;}
+.reward-card{background:var(--card);border-radius:18px;padding:22px;text-align:center;border:1px solid rgba(255,255,255,.07);transition:transform .2s;}
+.reward-card:hover{transform:translateY(-3px);}
+.reward-card .ri{font-size:2.6rem;margin-bottom:10px;}
+.reward-card h4{font-family:'Fredoka One',cursive;font-size:1rem;margin-bottom:7px;}
+.reward-card p{font-size:.79rem;opacity:.65;line-height:1.45;}
+.coin-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.coin-table th,.coin-table td{padding:12px 16px;text-align:left;font-size:.83rem;border-bottom:1px solid rgba(255,255,255,.06);}
+.coin-table th{font-family:'Fredoka One',cursive;font-size:.88rem;opacity:.6;background:rgba(255,255,255,.03);}
+.coin-table tbody tr:hover td{background:rgba(255,255,255,.03);}
+.coin-table tr:last-child td{border-bottom:none;}
+.cv{color:var(--sun);font-weight:900;}
+.sv{color:var(--mint);font-weight:900;}
+.xv{color:var(--purple);font-weight:900;}
+.streak-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.streak-item{background:linear-gradient(135deg,var(--card),var(--card2));border-radius:16px;padding:18px;border-left:4px solid var(--coral);}
+.s-day{font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--coral);margin-bottom:5px;}
+.s-reward{font-size:.8rem;opacity:.8;line-height:1.5;}
+.access-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.access-item{background:var(--card);border-radius:16px;padding:20px;border-left:3px solid var(--purple);}
+.access-item h4{font-family:'Fredoka One',cursive;font-size:1rem;margin-bottom:7px;color:var(--purple);}
+.access-item p{font-size:.82rem;opacity:.75;line-height:1.5;}
+.mono-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.mono-card{background:var(--card);border-radius:18px;padding:22px;border-top:3px solid var(--pink);}
+.mono-card .mi{font-size:2rem;margin-bottom:10px;}
+.mono-card h4{font-family:'Fredoka One',cursive;font-size:1rem;margin-bottom:8px;}
+.mono-card p{font-size:.8rem;opacity:.7;line-height:1.5;}
+.apk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;}
+.apk-card{background:var(--card);border-radius:22px;padding:30px;border-top:4px solid;}
+.apk-card.webview{border-color:var(--sky);}
+.apk-card.flutter{border-color:var(--mint);}
+.apk-card h3{font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:6px;}
+.apk-desc{font-size:.8rem;opacity:.6;margin-bottom:18px;}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:13px;}
+.step-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;flex-shrink:0;}
+.webview .step-num{background:rgba(14,165,233,.2);color:var(--sky);}
+.flutter .step-num{background:rgba(52,211,153,.2);color:var(--mint);}
+.step p{font-size:.82rem;opacity:.82;line-height:1.5;}
+code{background:rgba(255,255,255,.1);border-radius:5px;padding:1px 7px;font-size:.8em;font-family:monospace;color:var(--mint);}
+.apk-pros{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}
+.pro-tag{background:rgba(255,255,255,.07);border-radius:20px;padding:3px 11px;font-size:.72rem;font-weight:700;}
+.stack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.stack-item{background:var(--card);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,.06);}
+.st{font-size:.68rem;opacity:.45;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.sv2{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--sky);margin-bottom:4px;}
+.sd{font-size:.78rem;opacity:.65;}
+.timeline{display:grid;gap:10px;}
+.tl-row{background:var(--card);border-radius:14px;padding:16px 20px;display:flex;gap:16px;align-items:center;}
+.tl-week{font-family:'Fredoka One',cursive;min-width:86px;font-size:.88rem;}
+.tl-text{font-size:.83rem;opacity:.8;line-height:1.5;}
+footer{text-align:center;padding:48px 20px;background:rgba(0,0,0,.3);border-top:1px solid rgba(255,255,255,.06);font-size:.82rem;opacity:.45;line-height:1.8;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#screenflow">Screen Flow</a>
+  <a href="#games">Game Modes</a>
+  <a href="#difficulty">Difficulty</a>
+  <a href="#ui">UI Layout</a>
+  <a href="#characters">Characters</a>
+  <a href="#rewards">Rewards</a>
+  <a href="#streak">Streak</a>
+  <a href="#accessibility">Accessibility</a>
+  <a href="#monetization">Monetization</a>
+  <a href="#apk">APK Guide</a>
+  <a href="#techstack">Tech Stack</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📱 Complete Game Design Document · v2.0</div>
+  <div class="float">⚡</div>
+  <h1>Super <span>English</span> Hero</h1>
+  <p class="hero-sub">A complete mobile English learning game for kids aged 6–10.<br>Adventure, vocabulary, listening, and sentence mastery — all in one app.</p>
+  <div class="hero-tags">
+    <span class="hero-tag">🎮 5 Game Modes</span>
+    <span class="hero-tag">⚔️ 3 Difficulty Levels</span>
+    <span class="hero-tag">🦸 5 Characters</span>
+    <span class="hero-tag">🏆 Full Reward System</span>
+    <span class="hero-tag">📦 APK Ready</span>
+    <span class="hero-tag">♿ Accessible Design</span>
+    <span class="hero-tag">💰 Ethical Monetization</span>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<section id="overview">
+  <div class="wrap">
+    <div class="sec-title">📋 Document Contents</div>
+    <div class="sec-sub">Click any section to jump directly to it</div>
+    <div class="toc-grid">
+      <a href="#screenflow" class="toc-item"><div class="ti">🗺️</div><div class="tn">Screen Flow</div></a>
+      <a href="#games"      class="toc-item"><div class="ti">🎮</div><div class="tn">Game Modes</div></a>
+      <a href="#difficulty" class="toc-item"><div class="ti">⚔️</div><div class="tn">Difficulty</div></a>
+      <a href="#ui"         class="toc-item"><div class="ti">📐</div><div class="tn">UI Layout</div></a>
+      <a href="#characters" class="toc-item"><div class="ti">🦸</div><div class="tn">Characters</div></a>
+      <a href="#rewards"    class="toc-item"><div class="ti">🏆</div><div class="tn">Reward System</div></a>
+      <a href="#streak"     class="toc-item"><div class="ti">🔥</div><div class="tn">Streak System</div></a>
+      <a href="#accessibility" class="toc-item"><div class="ti">♿</div><div class="tn">Accessibility</div></a>
+      <a href="#monetization"  class="toc-item"><div class="ti">💰</div><div class="tn">Monetization</div></a>
+      <a href="#apk"       class="toc-item"><div class="ti">📦</div><div class="tn">APK Guide</div></a>
+      <a href="#techstack" class="toc-item"><div class="ti">🔧</div><div class="tn">Tech Stack</div></a>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN FLOW -->
+<section id="screenflow">
+  <div class="wrap">
+    <div class="sec-title">🗺️ Screen Flow</div>
+    <div class="sec-sub">Complete navigation journey from launch to reward — 6 primary screens</div>
+    <div class="flow">
+
+      <div class="screen-card">
+        <div class="sc-icon">⚡</div>
+        <div class="sc-name">Splash</div>
+        <div class="sc-desc">App launch</div>
+        <div class="sc-detail">Logo zoom animation (0.5s)</div>
+        <div class="sc-detail">Hero mascot flies in (1s)</div>
+        <div class="sc-detail">Jingle sound plays</div>
+        <div class="sc-detail">Auto-navigate after 2.5s</div>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="screen-card">
+        <div class="sc-icon">🔐</div>
+        <div class="sc-name">Login / Profile</div>
+        <div class="sc-desc">First-time setup</div>
+        <div class="sc-detail">Enter name + pick avatar</div>
+        <div class="sc-detail">Parent sets age / level</div>
+        <div class="sc-detail">Guest play available</div>
+        <div class="sc-detail">Google / parent SSO</div>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="screen-card">
+        <div class="sc-icon">🏠</div>
+        <div class="sc-name">Home</div>
+        <div class="sc-desc">Main hub</div>
+        <div class="sc-detail">Profile + coin HUD</div>
+        <div class="sc-detail">Game mode tile grid</div>
+        <div class="sc-detail">Daily mission card</div>
+        <div class="sc-detail">Weekly challenge CTA</div>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="screen-card">
+        <div class="sc-icon">🗺️</div>
+        <div class="sc-name">World Map</div>
+        <div class="sc-desc">Level selection</div>
+        <div class="sc-detail">Scroll across themed islands</div>
+        <div class="sc-detail">Stars shown per level</div>
+        <div class="sc-detail">Locked islands in fog</div>
+        <div class="sc-detail">Tap level → detail modal</div>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="screen-card">
+        <div class="sc-icon">🎮</div>
+        <div class="sc-name">Gameplay</div>
+        <div class="sc-desc">Active game</div>
+        <div class="sc-detail">Question + answer UI</div>
+        <div class="sc-detail">Progress bar at top</div>
+        <div class="sc-detail">Mascot reacts live</div>
+        <div class="sc-detail">Pause/exit top-left</div>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="screen-card">
+        <div class="sc-icon">🏆</div>
+        <div class="sc-name">Reward</div>
+        <div class="sc-desc">Results + celebration</div>
+        <div class="sc-detail">Star burst animation</div>
+        <div class="sc-detail">Coins + XP counter up</div>
+        <div class="sc-detail">Unlock notification</div>
+        <div class="sc-detail">Play Again / Home</div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:28px;background:var(--card);border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,.06);">
+      <h4 style="font-family:'Fredoka One',cursive;margin-bottom:10px;font-size:1.1rem;">📱 Additional Sub-Screens</h4>
+      <p style="font-size:.84rem;opacity:.75;line-height:1.8;">
+        <strong>Character Shop</strong> — Browse and unlock heroes with coins/stars ·
+        <strong>Profile / Stats</strong> — Total stars, badges earned, words learned count ·
+        <strong>Settings</strong> — Parent-controlled audio, language, difficulty override ·
+        <strong>Daily Gift Box</strong> — Tap-to-open modal on each login ·
+        <strong>Achievement Wall</strong> — Badge collection display ·
+        <strong>Leaderboard</strong> — Weekly top players (optional, parent-enabled only)
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- GAME MODES -->
+<section id="games">
+  <div class="wrap">
+    <div class="sec-title">🎮 Game Modes</div>
+    <div class="sec-sub">Five activity types covering vocabulary, grammar, phonics, daily habits, and mastery</div>
+    <div class="games-grid">
+
+      <div class="game-card meaning">
+        <div class="g-icon">📖</div>
+        <h3>Meaning Game</h3>
+        <p>A word appears with a cute illustration. Kids tap the correct meaning from 4 colorful picture-cards. Wrong answers get a gentle hint animation — no scary fail screens ever.</p>
+        <div class="mechanics">
+          <div class="mech">Word shown in large friendly font</div>
+          <div class="mech">4 picture-answer cards (2×2 grid)</div>
+          <div class="mech">Tap hint → correct image glows</div>
+          <div class="mech">Correct → mascot cheers + coin drop</div>
+          <div class="mech">10 questions per round</div>
+        </div>
+        <span class="tag">🧠 Vocabulary Builder</span>
+      </div>
+
+      <div class="game-card sentence">
+        <div class="g-icon">✏️</div>
+        <h3>Sentence Game</h3>
+        <p>Shuffled word bubbles appear at the bottom. Kids drag them into the correct order in a sentence tray. A live speech-bubble preview builds as they place words correctly.</p>
+        <div class="mechanics">
+          <div class="mech">Drag-and-drop word tokens</div>
+          <div class="mech">Live preview sentence builds above</div>
+          <div class="mech">Shake animation for wrong order</div>
+          <div class="mech">Tap placed token to remove and redo</div>
+          <div class="mech">6–8 sentences per round</div>
+        </div>
+        <span class="tag">📝 Grammar &amp; Syntax</span>
+      </div>
+
+      <div class="game-card listening">
+        <div class="g-icon">🎧</div>
+        <h3>Listening Game</h3>
+        <p>The hero mascot "speaks" a word or phrase via TTS or recorded audio. Kids tap the matching picture card. A replay button with animated waveform is always available.</p>
+        <div class="mechanics">
+          <div class="mech">Audio plays automatically on load</div>
+          <div class="mech">Replay button with waveform pulse</div>
+          <div class="mech">4 picture-answer options</div>
+          <div class="mech">Slow-speed (0.5×) button on easy</div>
+          <div class="mech">8 words per listening round</div>
+        </div>
+        <span class="tag">👂 Phonics &amp; Listening</span>
+      </div>
+
+      <div class="game-card daily">
+        <div class="g-icon">📅</div>
+        <h3>Daily Mission</h3>
+        <p>Three quick micro-tasks refresh every 24 hours. Example: "Learn 3 animal words today!" or "Complete 1 listening round." Finishing all 3 earns a bonus coin pack and fuels the streak.</p>
+        <div class="mechanics">
+          <div class="mech">3 fresh missions generated daily</div>
+          <div class="mech">Individual progress bar per task</div>
+          <div class="mech">Push notification reminder at 5 PM</div>
+          <div class="mech">Streak fire emoji grows each day</div>
+          <div class="mech">Bonus treasure chest on full complete</div>
+        </div>
+        <span class="tag">🔥 Daily Habit Builder</span>
+      </div>
+
+      <div class="game-card weekly">
+        <div class="g-icon">🏅</div>
+        <h3>Weekly Challenge</h3>
+        <p>A boss-level mixed quiz combining all three game modes in sequence. Resets every Monday. Completing it earns an exclusive limited-time character costume or rare star badge.</p>
+        <div class="mechanics">
+          <div class="mech">20 mixed questions (all 3 modes)</div>
+          <div class="mech">No hints — tests full knowledge</div>
+          <div class="mech">Timer bar visible at top of screen</div>
+          <div class="mech">Boss mascot character battles you</div>
+          <div class="mech">Exclusive cosmetic unlock on win</div>
+        </div>
+        <span class="tag">🌟 Exclusive Rewards</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- DIFFICULTY -->
+<section id="difficulty">
+  <div class="wrap">
+    <div class="sec-title">⚔️ 3 Difficulty Levels</div>
+    <div class="sec-sub">Progressively unlocked as kids advance — carefully matched to age and reading ability</div>
+    <div class="diff-grid">
+
+      <div class="diff-card easy" data-emoji="🌱">
+        <span class="level-badge">LEVEL 1 · EASY</span>
+        <h3>🌱 Seedling Hero</h3>
+        <ul>
+          <li>3–4 letter common words: cat, sun, dog, hat, run</li>
+          <li>4 large colorful picture-answer choices</li>
+          <li>Unlimited hint taps allowed per round</li>
+          <li>Sentences: 3–4 words maximum</li>
+          <li>Listening timer: 15 seconds generous window</li>
+          <li>Audio plays at normal speed (100%)</li>
+          <li>No time pressure in meaning/sentence games</li>
+          <li>Ages 6–7 · Kindergarten to Grade 1 level</li>
+        </ul>
+        <div class="diff-rewards">🎁 Rewards: +5 coins per answer · +30 coins per level · +1 star per level</div>
+      </div>
+
+      <div class="diff-card medium" data-emoji="🌟">
+        <span class="level-badge">LEVEL 2 · MEDIUM</span>
+        <h3>🌟 Rising Hero</h3>
+        <ul>
+          <li>5–7 letter words, compound words, descriptors</li>
+          <li>4 choices — smaller images with text labels shown</li>
+          <li>Only 2 hint taps allowed per round</li>
+          <li>Sentences: 5–6 words, fill-in-the-blank variant</li>
+          <li>Listening timer: 10 seconds per question</li>
+          <li>Soft round timer (60 sec) appears as reminder</li>
+          <li>Introduces antonyms and simple past tense</li>
+          <li>Ages 8–9 · Grade 2–3 level</li>
+        </ul>
+        <div class="diff-rewards">🎁 Rewards: +10 coins per answer · +60 coins per level · +2 stars per level</div>
+      </div>
+
+      <div class="diff-card hard" data-emoji="⚡">
+        <span class="level-badge">LEVEL 3 · HARD</span>
+        <h3>⚡ Super Hero</h3>
+        <ul>
+          <li>Descriptive words, phrases, idioms, antonyms</li>
+          <li>5 answer choices — text only (no pictures)</li>
+          <li>Zero hints available — full independent mode</li>
+          <li>Sentences: 7+ words, past/future tense variations</li>
+          <li>Listening timer: 7 seconds, audio plays once only</li>
+          <li>Strict 45-second countdown timer per question</li>
+          <li>Penalty: −5 coins deducted for wrong answers</li>
+          <li>Age 10 · Grade 4+ level</li>
+        </ul>
+        <div class="diff-rewards">🎁 Rewards: +20 coins per answer · +120 coins per level · +3 stars per level</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- UI LAYOUT -->
+<section id="ui">
+  <div class="wrap">
+    <div class="sec-title">📐 UI Layout &amp; Button Placement</div>
+    <div class="sec-sub">Three key screen mockups — click tabs to switch between them</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="showTab('home-tab',this)">🏠 Home Screen</button>
+      <button class="tab-btn" onclick="showTab('game-tab',this)">🎮 Gameplay Screen</button>
+      <button class="tab-btn" onclick="showTab('reward-tab',this)">🏆 Reward Screen</button>
+    </div>
+
+    <!-- HOME -->
+    <div id="home-tab" class="tab-panel active">
+      <div class="phone-wrap">
+        <div class="phone-label">Home Screen</div>
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="ph-bar">
+              <span>⚡ Lvl 5</span>
+              <div class="ph-xpbar"><div class="ph-xpfill" style="width:65%"></div></div>
+              <span>🪙 820</span>
+            </div>
+            <div class="ph-hero-panel">
+              <div class="ph-char">🦸‍♂️</div>
+              <div class="ph-name">Hi, SuperKid! 👋</div>
+              <div class="ph-streak">🔥 Day 7 Streak — Amazing!</div>
+            </div>
+            <div class="ph-g2">
+              <div class="ph-btn-sm" style="background:linear-gradient(135deg,#0c3d6b,#0ea5e9);">📖<br>Meaning</div>
+              <div class="ph-btn-sm" style="background:linear-gradient(135deg,#14532d,#34d399);">✏️<br>Sentence</div>
+              <div class="ph-btn-sm" style="background:linear-gradient(135deg,#6b1a10,#f97316);">🎧<br>Listening</div>
+              <div class="ph-btn-sm" style="background:linear-gradient(135deg,#4a1d96,#a78bfa);">📅<br>Daily</div>
+            </div>
+            <div class="ph-weekly">⚡ WEEKLY CHALLENGE! →</div>
+            <div class="ph-navbar">🏠 🗺️ 🏪 👤</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Fredoka One',cursive;font-size:1.15rem;color:var(--sky);margin-bottom:16px;">Home Screen Layout Rules</h3>
+        <p style="font-size:.86rem;line-height:1.85;opacity:.85;">
+          <strong style="color:var(--sun);">① Top HUD Bar</strong> — Fixed position, always visible. Shows Level badge (left), XP progress bar (center), Coin count (right). Height: 44dp. Semi-transparent dark background with blur.<br><br>
+          <strong style="color:var(--sun);">② Hero Character Panel</strong> — Full-width card below HUD. Shows active character (floating animation), personalized greeting, streak fire counter. Tapping the character plays a fun voice line. Height: ~120dp.<br><br>
+          <strong style="color:var(--sun);">③ Game Mode Grid</strong> — 2×2 colorful tile grid. Each tile minimum 80×80dp — large targets for small fingers. Gradient backgrounds per mode. Big emoji icon + label text. Tap ripple effect on press.<br><br>
+          <strong style="color:var(--sun);">④ Weekly Challenge Banner</strong> — Full-width CTA below grid. Pulsing shimmer border animation (CSS keyframes). Bold contrasting text. Visible only during Mon–Sun challenge week.<br><br>
+          <strong style="color:var(--sun);">⑤ Bottom Navigation</strong> — 4 tabs: Home · Map · Shop · Profile. Icon-only (pictographic — no text needed for emerging readers). Height: 56dp. Active tab highlighted in sky blue underline.<br><br>
+          <strong style="color:var(--purple);">Button Rules:</strong> All primary buttons are rounded-rectangle (border-radius 20dp+), minimum 48dp tall, maximum color contrast. Exit/pause always top-left corner only. Destructive actions always require a confirm dialog.
+        </p>
+      </div>
+    </div>
+
+    <!-- GAMEPLAY -->
+    <div id="game-tab" class="tab-panel">
+      <div class="phone-wrap">
+        <div class="phone-label">Gameplay Screen</div>
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="ph-bar">
+              <span style="opacity:.7;">⏸ Pause</span>
+              <div class="ph-xpbar" style="width:90px;"><div class="ph-xpfill" style="width:40%"></div></div>
+              <span>Q 4/10</span>
+            </div>
+            <div style="text-align:center;font-size:.58rem;margin-bottom:8px;opacity:.55;">📖 Meaning Game · Easy Mode</div>
+            <div class="ph-question">
+              <div style="font-size:.54rem;opacity:.55;margin-bottom:4px;">What does this word mean?</div>
+              <div class="ph-qword">🐱 CAT</div>
+            </div>
+            <div class="ph-choices">
+              <div class="ph-choice ok">🐱<br>Cat</div>
+              <div class="ph-choice">🐶<br>Dog</div>
+              <div class="ph-choice">🐟<br>Fish</div>
+              <div class="ph-choice no">🐦<br>Bird</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:.6rem;opacity:.6;">
+              <span>💡 Hint</span>
+              <span style="color:var(--sun);">🪙 +10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Fredoka One',cursive;font-size:1.15rem;color:var(--mint);margin-bottom:16px;">Gameplay Screen Layout Rules</h3>
+        <p style="font-size:.86rem;line-height:1.85;opacity:.85;">
+          <strong style="color:var(--sun);">① Game HUD</strong> — Fixed top bar: pause button (top-left), progress bar (center fills as questions complete), question counter like "4/10" (right). Background matches mode color.<br><br>
+          <strong style="color:var(--sun);">② Mode Label Strip</strong> — Thin info strip below HUD showing current game mode name and difficulty level. Helps kids orient between sessions.<br><br>
+          <strong style="color:var(--sun);">③ Question Area</strong> — Central hero card. Large illustrated word/audio indicator. Font minimum 28sp. Card has soft shadow and 20dp rounded corners. Light background for readability.<br><br>
+          <strong style="color:var(--sun);">④ Answer Grid</strong> — 2×2 grid for Meaning and Listening games. Full-width horizontal drag tray for Sentence game. Each cell minimum 70×70dp. Touch feedback: scale 0.95 + ripple on tap.<br><br>
+          <strong style="color:var(--sun);">⑤ Hint &amp; Reward Row</strong> — Bottom strip: hint button (left, greys out when used), earned coin indicator (right, animates on earn). Never overlaps answer area.<br><br>
+          <strong style="color:var(--purple);">Feedback:</strong> Correct = green flash + coin drop sound effect. Wrong = red card shake + gentle mascot voice "Oops! Try again!" No skull icons, sad music, or failure imagery ever used.
+        </p>
+      </div>
+    </div>
+
+    <!-- REWARD -->
+    <div id="reward-tab" class="tab-panel">
+      <div class="phone-wrap">
+        <div class="phone-label">Reward Screen</div>
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div style="text-align:center;padding-top:10px;">
+              <div style="font-size:2.5rem;margin-bottom:6px;">🦸‍♂️</div>
+              <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--sun);">Level Complete!</div>
+              <div style="font-size:1.5rem;margin:8px 0;letter-spacing:4px;">⭐ ⭐ ⭐</div>
+              <div style="font-size:.58rem;opacity:.55;margin-bottom:10px;">Perfect Score — 10 / 10!</div>
+              <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:11px;font-size:.63rem;margin-bottom:8px;line-height:1.9;">
+                <div style="color:var(--sun);font-weight:900;">🪙 +80 Coins Earned!</div>
+                <div style="color:var(--mint);font-weight:900;">⭐ +3 Stars Added!</div>
+                <div style="color:var(--purple);font-weight:900;">📈 +120 XP Points!</div>
+              </div>
+              <div style="background:rgba(52,211,153,.14);border-radius:10px;padding:8px;font-size:.58rem;color:var(--mint);margin-bottom:8px;">✨ Spell Fairy Unlocked!</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                <div style="background:var(--sky);border-radius:8px;padding:7px;font-size:.6rem;font-weight:900;color:#000;">🔄 Play Again</div>
+                <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:7px;font-size:.6rem;font-weight:900;">🏠 Home</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Fredoka One',cursive;font-size:1.15rem;color:var(--purple);margin-bottom:16px;">Reward Screen Layout Rules</h3>
+        <p style="font-size:.86rem;line-height:1.85;opacity:.85;">
+          <strong style="color:var(--sun);">① Hero Celebration</strong> — Character jumps and dances at the top. Confetti bursts from screen edges. Background pulses with warm color glow. This animation plays for 2 seconds before UI elements appear.<br><br>
+          <strong style="color:var(--sun);">② Stars Display</strong> — 3 large star icons animate in one by one with a 0.3s delay each. Unearned stars shown as grey outlines. Kids focus on this number above all else — it should be prominent and celebratory.<br><br>
+          <strong style="color:var(--sun);">③ Rewards Card</strong> — Frosted glass card showing: Coins earned (animated count-up), Stars added, XP points. Each value counter-animates from 0 to final for satisfying effect. Takes ~1 second per counter.<br><br>
+          <strong style="color:var(--sun);">④ Unlock Notification</strong> — Only shown when a new item unlocks. Green glowing card with "✨ [Item] Unlocked!" message. Tapping it immediately navigates to the Character Shop with that item highlighted.<br><br>
+          <strong style="color:var(--sun);">⑤ Action Buttons</strong> — "Play Again" (primary blue, left) and "Home" (secondary ghost, right). Below buttons: small share-score icon (optional, parent-enabled). Never auto-navigate — always let the child sit with their success.<br><br>
+          <strong style="color:var(--purple);">Design Psychology:</strong> Never display a "failed" state. Partial scores show "Good effort! Here's what you earned." Always reward something to keep kids motivated to try again.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+<section id="characters">
+  <div class="wrap">
+    <div class="sec-title">🦸 Character Roster</div>
+    <div class="sec-sub">Diverse hero cast that kids collect, unlock, and customize with three costume variants each</div>
+    <div class="char-grid">
+
+      <div class="char-card">
+        <span class="char-avatar">🦸‍♂️</span>
+        <h4>Captain Word</h4>
+        <p>Blue cape, lightning bolt badge, big friendly eyes. Default starter. Thumbs up on correct, gentle wave on wrong.</p>
+        <span class="unlock-badge">🔓 Default — Free</span>
+        <div class="costume-dots">
+          <div class="cdot" style="background:var(--sky);"></div>
+          <div class="cdot" style="background:var(--sun);"></div>
+          <div class="cdot" style="background:var(--purple);"></div>
+        </div>
+      </div>
+
+      <div class="char-card locked">
+        <span class="char-avatar">🧚‍♀️</span>
+        <h4>Spell Fairy</h4>
+        <p>Pink wings, star-tipped wand, trails sparkle letters. Giggles on correct answers, floats gently during play.</p>
+        <span class="unlock-badge">🪙 500 Coins</span>
+        <div class="costume-dots">
+          <div class="cdot" style="background:var(--pink);"></div>
+          <div class="cdot" style="background:var(--coral);"></div>
+          <div class="cdot" style="background:var(--sun);"></div>
+        </div>
+      </div>
+
+      <div class="char-card locked">
+        <span class="char-avatar">🤖</span>
+        <h4>Robo Reader</h4>
+        <p>Friendly robot with a glowing screen-chest showing your score. Satisfying beep-boop sounds. Popular with tech kids.</p>
+        <span class="unlock-badge">⭐ 50 Stars</span>
+        <div class="costume-dots">
+          <div class="cdot" style="background:#94a3b8;"></div>
+          <div class="cdot" style="background:var(--sky);"></div>
+          <div class="cdot" style="background:var(--mint);"></div>
+        </div>
+      </div>
+
+      <div class="char-card locked rare">
+        <span class="char-avatar">🐉</span>
+        <h4>Word Dragon</h4>
+        <p>Baby dragon who breathes letter-fire. Rare — only unlocked by winning the Weekly Challenge 3 weeks in a row. Golden aura.</p>
+        <span class="unlock-badge">🏆 3× Weekly Wins</span>
+        <div class="costume-dots">
+          <div class="cdot" style="background:#22c55e;"></div>
+          <div class="cdot" style="background:var(--coral);"></div>
+          <div class="cdot" style="background:var(--sun);"></div>
+        </div>
+      </div>
+
+      <div class="char-card locked">
+        <span class="char-avatar">🧙‍♂️</span>
+        <h4>Wizard Wren</h4>
+        <p>Wise elder wizard with scrolled books and a starry robe. Delivers vocabulary tips mid-game. Unlocked at Level 10.</p>
+        <span class="unlock-badge">📈 Reach Level 10</span>
+        <div class="costume-dots">
+          <div class="cdot" style="background:var(--navy);"></div>
+          <div class="cdot" style="background:var(--purple);"></div>
+          <div class="cdot" style="background:var(--sun);"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:22px;background:var(--card);border-radius:14px;padding:20px 22px;border:1px solid rgba(255,255,255,.06);">
+      <h4 style="font-family:'Fredoka One',cursive;margin-bottom:10px;">🎨 Costume System</h4>
+      <p style="font-size:.84rem;opacity:.75;line-height:1.75;">
+        Each of the 5 characters has <strong>3 costume variants</strong>: Normal (included with unlock) · Hero variant (costs 20 Stars) · Super variant (costs 50 Stars).
+        Costumes change the character's color palette, add accessories like capes or armor, and unlock an <strong>exclusive celebration animation</strong> that plays only on perfect 3-star scores.
+        Colored dots below each character preview the costume color options.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- REWARD SYSTEM -->
+<section id="rewards">
+  <div class="wrap">
+    <div class="sec-title">🏆 Reward &amp; Coin System</div>
+    <div class="sec-sub">A carefully balanced economy that keeps kids motivated — no pay-to-win, no predatory pressure</div>
+
+    <div class="reward-grid" style="margin-bottom:42px;">
+      <div class="reward-card">
+        <div class="ri">🪙</div>
+        <h4>Coins</h4>
+        <p>Primary currency earned on every correct answer. Spent in the Character Shop to unlock heroes and Normal costumes. Cannot be purchased with real money.</p>
+      </div>
+      <div class="reward-card">
+        <div class="ri">⭐</div>
+        <h4>Stars (1–3 per level)</h4>
+        <p>Quality metric awarded per level based on accuracy. 3-star = perfect score. Used to unlock Hero and Super costume variants. Prominently displayed on the profile screen.</p>
+      </div>
+      <div class="reward-card">
+        <div class="ri">📈</div>
+        <h4>XP &amp; Levels</h4>
+        <p>XP fills a bar; full bar triggers a level-up. Level-up triggers confetti animation and fanfare. Higher levels unlock new world map islands and harder content areas.</p>
+      </div>
+      <div class="reward-card">
+        <div class="ri">🏅</div>
+        <h4>Badges</h4>
+        <p>Achievement badges for milestones: "Word Wizard" (100 correct answers), "Speed Demon" (3-star in under 1 min), "Perfect Week" (7-day streak). Displayed on profile badge wall.</p>
+      </div>
+      <div class="reward-card">
+        <div class="ri">🎁</div>
+        <h4>Daily Gift Box</h4>
+        <p>One tap-to-open box available each login. Contains random coins, stars, or a special hint card item. Box visually upgrades in size with longer consecutive streaks.</p>
+      </div>
+      <div class="reward-card">
+        <div class="ri">🌟</div>
+        <h4>Weekly Exclusive</h4>
+        <p>Beat the Weekly Challenge to earn a limited-time costume shard. Collect 3 shards over 3 weeks to forge a full exclusive costume unavailable any other way.</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Fredoka One',cursive;font-size:1.3rem;margin-bottom:16px;">💰 Full Earn &amp; Spend Table</h3>
+    <table class="coin-table">
+      <thead>
+        <tr><th>Action / Source</th><th>🪙 Coins</th><th>⭐ Stars</th><th>📈 XP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>✅ Correct answer — Easy</td><td class="cv">+5</td><td>—</td><td class="xv">+10</td></tr>
+        <tr><td>✅ Correct answer — Medium</td><td class="cv">+10</td><td>—</td><td class="xv">+20</td></tr>
+        <tr><td>✅ Correct answer — Hard</td><td class="cv">+20</td><td>—</td><td class="xv">+40</td></tr>
+        <tr><td>🏁 Level complete — 1 star</td><td class="cv">+30</td><td class="sv">+1</td><td class="xv">+50</td></tr>
+        <tr><td>🏁 Level complete — 2 stars</td><td class="cv">+55</td><td class="sv">+2</td><td class="xv">+80</td></tr>
+        <tr><td>🏁 Level complete — 3 stars (perfect)</td><td class="cv">+80</td><td class="sv">+3</td><td class="xv">+120</td></tr>
+        <tr><td>📅 Daily mission — 1 of 3 done</td><td class="cv">+25</td><td>—</td><td class="xv">+30</td></tr>
+        <tr><td>📅 Daily mission — all 3 complete (bonus)</td><td class="cv">+100</td><td class="sv">+2</td><td class="xv">+80</td></tr>
+        <tr><td>🏅 Weekly Challenge win</td><td class="cv">+500</td><td class="sv">+10</td><td class="xv">+300</td></tr>
+        <tr><td>🎁 Daily login gift box</td><td class="cv">+25</td><td>—</td><td class="xv">+15</td></tr>
+        <tr><td>🔥 7-day streak milestone bonus</td><td class="cv">+200</td><td class="sv">+5</td><td class="xv">+100</td></tr>
+        <tr><td>🔥 30-day streak milestone bonus</td><td class="cv">+1,000</td><td class="sv">+20</td><td class="xv">+500</td></tr>
+        <tr style="border-top:2px solid rgba(255,255,255,.1);">
+          <td colspan="4" style="font-family:'Fredoka One',cursive;opacity:.45;font-size:.8rem;padding-top:14px;">💸 SPEND TABLE</td>
+        </tr>
+        <tr><td>🔓 Unlock new character</td><td class="cv">−200 to −500</td><td>—</td><td>—</td></tr>
+        <tr><td>🎨 Hero costume variant</td><td>—</td><td class="sv">−20</td><td>—</td></tr>
+        <tr><td>⚡ Super costume variant</td><td>—</td><td class="sv">−50</td><td>—</td></tr>
+        <tr><td>💡 Extra hint pack (5 hints)</td><td class="cv">−50</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- STREAK SYSTEM -->
+<section id="streak">
+  <div class="wrap">
+    <div class="sec-title">🔥 Daily Streak System</div>
+    <div class="sec-sub">Building the daily English practice habit through escalating milestone rewards</div>
+    <div class="streak-grid">
+      <div class="streak-item"><div class="s-day">Day 3 🔥</div><div class="s-reward">+75 Coins · "Warming Up!" badge · Gift box upgrades to Medium size</div></div>
+      <div class="streak-item"><div class="s-day">Day 7 🔥🔥</div><div class="s-reward">+200 Coins · +5 Stars · "Week Warrior" badge · Extra bonus daily mission slot unlocked</div></div>
+      <div class="streak-item"><div class="s-day">Day 14 🔥🔥🔥</div><div class="s-reward">+400 Coins · +10 Stars · "Two-Week Titan" badge · 1.5× XP boost active for 24 hours</div></div>
+      <div class="streak-item"><div class="s-day">Day 21 ⚡🔥</div><div class="s-reward">+600 Coins · +15 Stars · Random character costume shard · Exclusive profile frame unlock</div></div>
+      <div class="streak-item"><div class="s-day">Day 30 🌟🔥</div><div class="s-reward">+1,000 Coins · +20 Stars · "Month Master" trophy · Exclusive 30-day gold profile banner</div></div>
+      <div class="streak-item"><div class="s-day">Day 100 👑🔥</div><div class="s-reward">+5,000 Coins · +100 Stars · Legendary gold character frame · "Century Hero" hall of fame entry</div></div>
+    </div>
+    <div style="margin-top:20px;background:var(--card);border-radius:14px;padding:20px 22px;border:1px solid rgba(255,255,255,.06);">
+      <h4 style="font-family:'Fredoka One',cursive;margin-bottom:8px;">🛡️ Streak Protection &amp; Notifications</h4>
+      <p style="font-size:.84rem;opacity:.75;line-height:1.75;">
+        Kids get one free <strong>"Streak Shield"</strong> per week — if they miss a day the shield activates automatically and the streak continues unbroken. Shield regenerates every Sunday.
+        Parents can enable an extra shield in the parent settings dashboard.
+        <strong>Push notifications</strong> are sent daily at 5:00 PM local time if the day's session has not been completed. Notification reads: "⚡ [Name], your streak is waiting! 1 minute is all it takes!"
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESSIBILITY -->
+<section id="accessibility">
+  <div class="wrap">
+    <div class="sec-title">♿ Accessibility &amp; Inclusion</div>
+    <div class="sec-sub">Designed to be enjoyable by every child, including those with learning differences or disabilities</div>
+    <div class="access-grid">
+      <div class="access-item">
+        <h4>👁️ Visual Accessibility</h4>
+        <p>High contrast mode in settings. Minimum font size 18sp throughout. Color-blind friendly answers with shape indicators (✓ ✗) — no info conveyed by color alone.</p>
+      </div>
+      <div class="access-item">
+        <h4>🔊 Audio Accessibility</h4>
+        <p>All audio has simultaneous visual captions. TTS speed adjustable 0.5×–1.5×. Sound effects have visual counterparts. Complete mute mode fully supported throughout app.</p>
+      </div>
+      <div class="access-item">
+        <h4>🖐️ Motor Accessibility</h4>
+        <p>All touch targets minimum 48×48dp. Drag gestures have tap-to-select fallback. No timed inputs in Easy mode. All swipe gestures duplicated as visible buttons.</p>
+      </div>
+      <div class="access-item">
+        <h4>🧠 Cognitive Accessibility</h4>
+        <p>Consistent navigation — same buttons in same spots every screen. No pop-up ads or surprise interruptions. Instructions use pictures plus words. Progress never silently deleted.</p>
+      </div>
+      <div class="access-item">
+        <h4>🌍 Multilingual UI</h4>
+        <p>App interface available in English plus local language (Thai, Vietnamese, Arabic, etc.). RTL layout fully supported for Arabic. Kid navigates in native language while learning English.</p>
+      </div>
+      <div class="access-item">
+        <h4>👨‍👩‍👧 Parent Dashboard</h4>
+        <p>PIN-protected parent section. Set daily time limits, disable leaderboard, view weekly progress reports, override difficulty level, control all social and sharing features.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MONETIZATION -->
+<section id="monetization">
+  <div class="wrap">
+    <div class="sec-title">💰 Monetization Strategy</div>
+    <div class="sec-sub">Ethical, COPPA-compliant revenue — full learning access is always free</div>
+    <div class="mono-grid">
+      <div class="mono-card">
+        <div class="mi">🆓</div>
+        <h4>Free Tier</h4>
+        <p>Free to download. Access to Levels 1–10, all 3 game modes, daily missions, 1 character. Daily ad-supported gift box. Complete English learning experience, no paywall on core content.</p>
+      </div>
+      <div class="mono-card">
+        <div class="mi">⭐</div>
+        <h4>Hero Pass (Premium)</h4>
+        <p>Monthly or yearly subscription. Unlocks all 50+ levels, all 5 characters, ad-free experience, cloud save sync across devices, parent progress dashboard, and 2× XP boost. ~$3.99/month.</p>
+      </div>
+      <div class="mono-card">
+        <div class="mi">🎒</div>
+        <h4>Classroom License</h4>
+        <p>School and teacher license for bulk student accounts. Includes teacher dashboard with class-wide progress view, custom word list editor, and printable reports. Per-student pricing.</p>
+      </div>
+      <div class="mono-card">
+        <div class="mi">🚫</div>
+        <h4>What We Never Do</h4>
+        <p>No real-money loot boxes. No countdown timers forcing purchases. No ads targeted at children under 13. No social pressure tactics. No user data sold. COPPA &amp; GDPR-K compliant always.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APK GUIDE -->
+<section id="apk">
+  <div class="wrap">
+    <div class="sec-title">📦 Converting to APK</div>
+    <div class="sec-sub">Two complete paths from concept to installable Android APK — pick based on your team's skills</div>
+    <div class="apk-grid">
+
+      <div class="apk-card webview">
+        <h3>🌐 Path A: WebView Wrapper</h3>
+        <p class="apk-desc">Best for HTML5 game built with Phaser.js, PixiJS, or plain canvas. Fast time-to-APK (1–2 weeks). Great for prototypes and classroom pilots.</p>
+        <div class="step"><div class="step-num">1</div><p>Build the full game as a single-page HTML5 web app. Use <code>Phaser.js 3</code> for game loop, sprite management, scenes, and audio.</p></div>
+        <div class="step"><div class="step-num">2</div><p>Create new Android project in <code>Android Studio (Hedgehog+)</code>. Set <code>minSdk 24</code>, <code>targetSdk 34</code>. Add <code>WebView</code> widget to <code>MainActivity.kt</code>.</p></div>
+        <div class="step"><div class="step-num">3</div><p>Copy all HTML/JS/CSS/image assets into <code>app/src/main/assets/</code> folder. Load with <code>webView.loadUrl("file:///android_asset/index.html")</code>.</p></div>
+        <div class="step"><div class="step-num">4</div><p>Enable JS: <code>settings.javaScriptEnabled = true</code>. Enable DOM storage: <code>domStorageEnabled = true</code> for local score and coin saving.</p></div>
+        <div class="step"><div class="step-num">5</div><p>Add <code>AndroidManifest.xml</code> permissions: <code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>. Design app icon (adaptive icon, 512×512 source PNG).</p></div>
+        <div class="step"><div class="step-num">6</div><p>Build → Generate Signed Bundle/APK → Choose APK → Sign with keystore → Upload to Google Play Internal Testing track. Share .apk file directly for classroom sideloading.</p></div>
+        <div class="apk-pros">
+          <span class="pro-tag">⚡ Fast build time</span>
+          <span class="pro-tag">👨‍💻 Web skills only</span>
+          <span class="pro-tag">🔄 Easy hot updates</span>
+          <span class="pro-tag">💻 Also runs in browser</span>
+        </div>
+      </div>
+
+      <div class="apk-card flutter">
+        <h3>🐦 Path B: Flutter Native</h3>
+        <p class="apk-desc">Best for production-quality app with native performance, smooth animations, full audio control, offline support, and simultaneous iOS build.</p>
+        <div class="step"><div class="step-num">1</div><p>Install Flutter SDK 3.x. Run <code>flutter create super_english_hero</code>. Set package: <code>com.yourstudio.superenglishhero</code> in <code>pubspec.yaml</code>.</p></div>
+        <div class="step"><div class="step-num">2</div><p>Add <code>flame: ^1.18.0</code> to dependencies. Flame is Flutter's game engine — handles sprite sheets, game loop, collision, tiled maps, and scene transitions.</p></div>
+        <div class="step"><div class="step-num">3</div><p>Add <code>flutter_tts</code> for Listening Game text-to-speech (free, on-device, no API cost). Add <code>audioplayers</code> for SFX and background music with fade support.</p></div>
+        <div class="step"><div class="step-num">4</div><p>Use <code>shared_preferences</code> for local coin and progress storage (works offline). Use <code>firebase_firestore</code> for optional cloud sync across multiple devices.</p></div>
+        <div class="step"><div class="step-num">5</div><p>Build character sprites as <code>Rive</code> animations (bone-rigged, state-machine driven). Rive integrates natively via the <code>rive</code> Flutter package — smooth, tiny file size, reacts to game events.</p></div>
+        <div class="step"><div class="step-num">6</div><p>Build release: <code>flutter build apk --release --split-per-abi</code>. Outputs at <code>build/app/outputs/flutter-apk/</code>. Also build for iOS: <code>flutter build ipa</code>.</p></div>
+        <div class="apk-pros">
+          <span class="pro-tag">🎯 Native performance</span>
+          <span class="pro-tag">📱 iOS + Android from 1 codebase</span>
+          <span class="pro-tag">🎵 Full audio control</span>
+          <span class="pro-tag">💾 True offline mode</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:24px;background:var(--card);border-radius:18px;padding:26px;border:1px solid rgba(255,255,255,.07);">
+      <h4 style="font-family:'Fredoka One',cursive;margin-bottom:12px;font-size:1.15rem;">🚀 Alternative Rapid Deployment Tools</h4>
+      <p style="font-size:.84rem;opacity:.8;line-height:1.9;">
+        <strong style="color:var(--sky);">Capacitor (by Ionic)</strong> — Like WebView but with native plugin access. Wraps HTML5 game: <code>npx cap add android</code> then <code>npx cap open android</code> ·
+        <strong style="color:var(--mint);">Godot Engine</strong> — Free open-source game engine, exports directly to APK. GDScript is Python-like and beginner friendly. Great for physics-based mechanics ·
+        <strong style="color:var(--purple);">Unity</strong> — Industry standard for complex games, large asset store for kid-art packs, steeper learning curve ·
+        <strong style="color:var(--coral);">AppGyver / FlutterFlow</strong> — No-code/low-code tools to wrap a quiz game into an APK without deep programming knowledge
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="techstack">
+  <div class="wrap">
+    <div class="sec-title">🔧 Full Recommended Tech Stack</div>
+    <div class="sec-sub">Production-ready toolset for building Super English Hero from design to app store</div>
+    <div class="stack-grid">
+      <div class="stack-item"><div class="st">Game Engine</div><div class="sv2">Flutter + Flame</div><div class="sd">Cross-platform game framework with sprite, audio, and physics</div></div>
+      <div class="stack-item"><div class="st">Character Animation</div><div class="sv2">Rive</div><div class="sd">State-machine animations that react to game events in real time</div></div>
+      <div class="stack-item"><div class="st">UI Animation</div><div class="sv2">Lottie / Rive</div><div class="sd">Confetti, coin drops, level-up bursts — JSON-based, tiny file size</div></div>
+      <div class="stack-item"><div class="st">Text-to-Speech</div><div class="sv2">flutter_tts</div><div class="sd">Free on-device TTS for Listening Game. No API cost or latency</div></div>
+      <div class="stack-item"><div class="st">Audio Engine</div><div class="sv2">audioplayers</div><div class="sd">Background music, SFX, coin sounds with fade and loop support</div></div>
+      <div class="stack-item"><div class="st">Local Storage</div><div class="sv2">shared_preferences</div><div class="sd">Coins, stars, progress — fully offline without internet required</div></div>
+      <div class="stack-item"><div class="st">Cloud Database</div><div class="sv2">Firebase Firestore</div><div class="sd">Cross-device sync, leaderboards, weekly challenge state storage</div></div>
+      <div class="stack-item"><div class="st">Authentication</div><div class="sv2">Firebase Auth</div><div class="sd">Google Sign-In for parents + anonymous guest accounts for kids</div></div>
+      <div class="stack-item"><div class="st">Analytics</div><div class="sv2">Firebase Analytics</div><div class="sd">Track completion rates, drop-off points, session duration per level</div></div>
+      <div class="stack-item"><div class="st">Push Notifications</div><div class="sv2">firebase_messaging</div><div class="sd">Daily streak reminders at 5 PM and weekly challenge alerts</div></div>
+      <div class="stack-item"><div class="st">Design / Wireframes</div><div class="sv2">Figma</div><div class="sd">UI design, component library, developer handoff with specs</div></div>
+      <div class="stack-item"><div class="st">Art &amp; Characters</div><div class="sv2">Procreate + Rive</div><div class="sd">Illustrate characters in Procreate, rig and animate in Rive</div></div>
+    </div>
+
+    <div style="margin-top:42px;">
+      <h3 style="font-family:'Fredoka One',cursive;font-size:1.3rem;margin-bottom:20px;">📅 Suggested Development Timeline (12 Weeks)</h3>
+      <div class="timeline">
+        <div class="tl-row" style="border-left:4px solid var(--mint);">
+          <div class="tl-week" style="color:var(--mint);">Week 1–2</div>
+          <div class="tl-text">Project setup · Figma design system · Splash + Home + Login screen UI · Character concept art sketches</div>
+        </div>
+        <div class="tl-row" style="border-left:4px solid var(--sky);">
+          <div class="tl-week" style="color:var(--sky);">Week 3–4</div>
+          <div class="tl-text">Meaning Game + Listening Game core mechanics · TTS integration · Easy difficulty content (50 words with illustrations)</div>
+        </div>
+        <div class="tl-row" style="border-left:4px solid var(--purple);">
+          <div class="tl-week" style="color:var(--purple);">Week 5–6</div>
+          <div class="tl-text">Sentence Game drag-and-drop · World map UI with 10 levels · Reward screen animations · Coin + Star economy implementation</div>
+        </div>
+        <div class="tl-row" style="border-left:4px solid var(--sun);">
+          <div class="tl-week" style="color:var(--sun);">Week 7–8</div>
+          <div class="tl-text">Daily Missions · Weekly Challenge boss mode · Character Shop · Streak system · Push notification setup via Firebase</div>
+        </div>
+        <div class="tl-row" style="border-left:4px solid var(--coral);">
+          <div class="tl-week" style="color:var(--coral);">Week 9–10</div>
+          <div class="tl-text">Medium + Hard difficulty content · Parent control dashboard · Full accessibility pass · Character Rive animation polish</div>
+        </div>
+        <div class="tl-row" style="border-left:4px solid var(--pink);">
+          <div class="tl-week" style="color:var(--pink);">Week 11–12</div>
+          <div class="tl-text">Beta testing with 20 children aged 6–10 · Bug fixes from feedback · APK signing · Google Play submission · 🚀 Launch!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  ⚡ Super English Hero · Complete Game Design Document v2.0<br>
+  Designed for children aged 6–10 · COPPA &amp; GDPR-K compliant concept<br>
+  All sections: Screen Flow · Game Modes · Difficulty · UI Layout · Characters · Rewards · Streak · Accessibility · Monetization · APK Guide · Tech Stack<br>
+  © 2025 Your Studio Name · For development and educational use
+</footer>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
